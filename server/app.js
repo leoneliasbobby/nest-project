@@ -17,15 +17,24 @@ function createApp() {
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+  app.set('trust proxy', 1);
+
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error(`Origin ${origin} not allowed by CORS`));
-      },
-      credentials: true,
+    cors((req, callback) => {
+      const origin = req.header('Origin');
+      const host = req.get('host');
+      const sameOrigin =
+        origin && host && origin === `${req.protocol}://${host}`;
+
+      if (
+        !origin ||
+        sameOrigin ||
+        allowedOrigins.includes('*') ||
+        allowedOrigins.includes(origin)
+      ) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
     })
   );
 
@@ -38,11 +47,12 @@ function createApp() {
       2: 'connecting',
       3: 'disconnecting',
     };
+    const isConnected = mongoose.connection.readyState === 1;
     const dbStatus = dbStateMap[mongoose.connection.readyState] || 'unknown';
 
-    res.status(200).json({
-      success: true,
-      status: 'ok',
+    res.status(isConnected ? 200 : 503).json({
+      success: isConnected,
+      status: isConnected ? 'ok' : 'unavailable',
       database: dbStatus,
       timestamp: new Date().toISOString(),
     });

@@ -164,6 +164,28 @@ cd server
 npm test
 ```
 
+## Hosting with Docker Compose
+
+### Local / Single-Host Compose (`docker-compose.yml`)
+
+```bash
+docker compose up --build
+```
+
+- Frontend (Nginx): `http://localhost:3000` (override with `FRONTEND_PORT`)
+- Backend API: `http://localhost:5000/api` (override with `BACKEND_PORT`)
+- MongoDB: `127.0.0.1:27017` (persisted in the `mongo_data` volume; override with `MONGO_PORT`)
+
+To stop the stack:
+
+```bash
+docker compose down
+```
+
+### Production CI/CD Deployment (`docker-compose.prod.yml`)
+
+A production Compose stack and GitHub Actions workflow ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) are included for deploying to **AWS ECR + EC2** behind host Nginx. See [DEPLOYMENT.md](DEPLOYMENT.md) for the full setup guide.
+
 ## API Endpoint Summary
 
 | Method | Endpoint | Purpose |
